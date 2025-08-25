@@ -31,6 +31,12 @@ class Bmn extends Model
         'nilai_perolehan' => 'decimal:2'
     ];
 
+    
+    public const JENIS = ['TANAH', 'ALAT', 'KENDARAAN', 'BANGUNAN', 'PERALATAN'];
+    public const KONDISI = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+    public const STATUS = ['Digunakan', 'Tidak Digunakan', 'Dalam Perbaikan'];
+    
+
     // Scopes
     public function scopeAvailable($query)
     {

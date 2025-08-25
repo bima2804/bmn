@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengadaan;
 use App\Models\Item;
+use App\Models\Bmn;
 use Illuminate\Http\Request;
 
 class PengadaanController extends Controller
@@ -21,13 +22,18 @@ class PengadaanController extends Controller
     public function create()
     {
         // urut berdasarkan nama_barang, bukan kode
-        $items = Item::orderBy('nama_barang')->get();
-        return view('pengadaan.create', compact('items'));
+        $items = Item::all(); 
+         $barang = Bmn::all();
+        return view('pengadaan.create', [
+            'items' => $items,
+            'barang' => $barang
+        
+        ]);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validatedData = $request->validate([
             'nomor_ba' => 'required|string|max:50|unique:pengadaans,nomor_ba',
             'tanggal'  => 'required|date',
             'item_id'  => 'required|exists:items,id',
@@ -51,12 +57,17 @@ class PengadaanController extends Controller
 
     public function update(Request $request, Pengadaan $pengadaan)
     {
-        $request->validate([
-            'nomor_ba' => 'required|string|max:50|unique:pengadaans,nomor_ba,'.$pengadaan->id,
-            'tanggal'  => 'required|date',
-            'item_id'  => 'required|exists:items,id',
-            'qty'      => 'required|integer|min:1',
-            'catatan'  => 'nullable|string',
+    $validatedData = $request->validate([
+        'nomor_ba'        => 'required|string|max:255',
+        'tanggal'         => 'required|date',
+        
+        'items'           => 'required|array|min:1', // Pastikan minimal ada 1 barang
+        'items.*.item_id' => 'required|exists:items,id', // Validasi setiap item_id di dalam array
+        'items.*.qty'     => 'required|integer|min:1',   // Validasi setiap qty di dalam array
+        
+        // Tambahkan validasi lain jika perlu
+        'items.*.merk'    => 'nullable|string',
+        'items.*.kondisi' => 'required|string',
         ]);
 
         $pengadaan->update($request->only([

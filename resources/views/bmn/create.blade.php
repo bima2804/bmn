@@ -43,8 +43,8 @@
                             class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
                             <option value="">Pilih Jenis BMN</option>
-                            @foreach($jenisBmn as $key => $value)
-                                <option value="{{ $key }}" {{ old('jenis_bmn') == $key ? 'selected' : '' }}>{{ $value }}</option>
+                            @foreach($jenisList as $jenis)
+                                <option value="{{ $jenis }}" {{ old('jenis_bmn') == $jenis ? 'selected' : '' }}>{{ $jenis }}</option>
                             @endforeach
                         </select>
                         @error('jenis_bmn')
@@ -113,8 +113,9 @@
                         <select id="kondisi" name="kondisi"
                             class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
-                            @foreach($kondisiOptions as $key => $value)
-                                <option value="{{ $key }}" {{ old('kondisi', 'baik') == $key ? 'selected' : '' }}>{{ $value }}</option>
+                            <option value="">Pilih Kondisi</option>
+                            @foreach($kondisiList as $kondisi)
+                                <option value="{{ $kondisi }}" {{ old('kondisi') == $kondisi ? 'selected' : '' }}>{{ $kondisi }}</option>
                             @endforeach
                         </select>
                         @error('kondisi')
@@ -124,15 +125,16 @@
 
                     <!-- Status -->
                     <div class="mb-4">
-                        <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
-                        <select id="status" name="status"
+                        <label for="status_penggunaan" class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
+                        <select id="status_penggunaan" name="status_penggunaan"
                             class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             required>
-                            @foreach($statusOptions as $key => $value)
-                                <option value="{{ $key }}" {{ old('status', 'tersedia') == $key ? 'selected' : '' }}>{{ $value }}</option>
+                            <option value="">Pilih Status</option>
+                            @foreach($statusList as $status)
+                                <option value="{{ $status }}" {{ old('status_penggunaan') == $status ? 'selected' : '' }}>{{ $status }}</option>
                             @endforeach
                         </select>
-                        @error('status')
+                        @error('status_penggunaan')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>

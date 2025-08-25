@@ -143,27 +143,27 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- BST Number -->
-                            <div class="col-span-1">
-                                <label for="nomor_bst" class="block text-sm font-medium text-gray-700 mb-1">Nomor Berita Acara</label>
+                           <div class="col-span-1">
+                                <label for="nomor_ba" class="block text-sm font-medium text-gray-700 mb-1">Nomor Berita Acara</label>
                                 <div class="relative rounded-md shadow-sm">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <i class="fas fa-file-signature text-gray-400"></i>
                                     </div>
-                                    <input type="text" id="nomor_bst" name="nomor_bst" 
-                                           class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2.5"
-                                           placeholder="BST/2023/XXX">
+                                    <input type="text" id="nomor_ba" name="nomor_ba" 
+                                        class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2.5"
+                                        placeholder="BA/2023/XXX">
                                 </div>
                             </div>
 
                             <!-- Delivery Date -->
                             <div class="col-span-1">
-                                <label for="tanggal_serah_terima" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Serah Terima</label>
+                                <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Serah Terima</label>
                                 <div class="relative rounded-md shadow-sm">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <i class="far fa-calendar-check text-gray-400"></i>
                                     </div>
-                                    <input type="date" id="tanggal_serah_terima" name="tanggal_serah_terima" 
-                                           class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2.5">
+                                    <input type="date" id="tanggal" name="tanggal" 
+                                        class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-md py-2.5">
                                 </div>
                             </div>
 
@@ -201,19 +201,31 @@
                         <div class="space-y-4" id="items-container">
                             <!-- Item will be added here dynamically -->
                             <div class="border border-gray-200 rounded-lg p-4">
-                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Kode Barang</label>
-                                        <input type="text" name="items[0][kode_barang]" 
-                                               class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                                               placeholder="Kode BMN">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
-                                        <input type="text" name="items[0][nama_barang]" 
-                                               class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                                               placeholder="Nama barang">
-                                    </div>
+                               <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+   <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Barang</label>
+                        <select name="bmn_id" 
+                                class="w-full border border-gray-200 rounded-md py-2 px-3 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                required>
+                            <option value="">Pilih Barang</option>
+                            @foreach($barang as $item)
+                                <option value="{{ $item->id }}" {{ old('bmn_id') == $item->id ? 'selected' : '' }}>
+                                    {{ $item->nama_barang }} ({{ $item->kode_barang }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Merk/Tipe</label>
+        <input type="text" name="items[0][merk]" ...>
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah</label>
+        <input type="number" name="items[0][qty]" 
+               class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
+               placeholder="0" min="1">
+    </div>
+</div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Merk/Tipe</label>
                                         <input type="text" name="items[0][merk]" 
@@ -279,91 +291,105 @@
 
 @push('scripts')
 <script>
-    // Format currency input
-    document.getElementById('nilai_kontrak').addEventListener('input', function(e) {
-        let value = e.target.value.replace(/[^0-9]/g, '');
-        e.target.value = new Intl.NumberFormat('id-ID').format(value);
-    });
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- DATA & STATE MANAGEMENT ---
+        const itemsData = @json($items);
+        let itemCount = 0;
 
-    // Add new item form
-    let itemCount = 1;
-    document.getElementById('add-item').addEventListener('click', function() {
-        itemCount++;
-        const newItem = document.createElement('div');
-        newItem.className = 'border border-gray-200 rounded-lg p-4 mt-4';
-        newItem.innerHTML = `
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-sm font-medium text-gray-700">Barang #${itemCount}</span>
-                <button type="button" class="text-red-500 hover:text-red-700 remove-item">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Kode Barang</label>
-                    <input type="text" name="items[${itemCount}][kode_barang]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="Kode BMN">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
-                    <input type="text" name="items[${itemCount}][nama_barang]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="Nama barang">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Merk/Tipe</label>
-                    <input type="text" name="items[${itemCount}][merk]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="Merk barang">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah</label>
-                    <input type="number" name="items[${itemCount}][jumlah]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="0" min="1">
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Perolehan</label>
-                    <input type="number" name="items[${itemCount}][tahun_perolehan]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="2023" min="2000" max="2099">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Satuan</label>
-                    <input type="text" name="items[${itemCount}][nilai_satuan]" 
-                           class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3"
-                           placeholder="Rp 0,00">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Kondisi</label>
-                    <select name="items[${itemCount}][kondisi]" 
-                            class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2 px-3">
-                        <option value="baik">Baik</option>
-                        <option value="rusak_ringan">Rusak Ringan</option>
-                        <option value="rusak_berat">Rusak Berat</option>
-                    </select>
-                </div>
-            </div>
-        `;
-        document.getElementById('items-container').appendChild(newItem);
-    });
+        // --- DOM ELEMENTS ---
+        const addItemBtn = document.getElementById('add-item');
+        const itemsContainer = document.getElementById('items-container');
+        const nilaiKontrakInput = document.getElementById('nilai_kontrak');
+        const theForm = document.querySelector('form'); // Ambil elemen form
 
-    // Remove item
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
-            e.target.closest('.border').remove();
+        // --- FUNCTIONS ---
+        function generateItemOptions() {
+            let optionsHtml = '<option value="">-- Pilih Barang --</option>';
+            itemsData.forEach(item => {
+                optionsHtml += `<option value="${item.id}">${item.kode_barang} - ${item.nama_barang}</option>`;
+            });
+            return optionsHtml;
         }
-    });
 
-    // Format all currency inputs
-    document.addEventListener('input', function(e) {
-        if (e.target.name && e.target.name.includes('[nilai_satuan]')) {
-            let value = e.target.value.replace(/[^0-9]/g, '');
-            e.target.value = new Intl.NumberFormat('id-ID').format(value);
+        function addNewItem() {
+            const newItem = document.createElement('div');
+            newItem.className = 'border border-gray-200 rounded-lg p-4 mt-4 relative';
+            newItem.innerHTML = `
+                <div class="absolute top-2 right-2">
+                    <button type="button" class="text-red-500 hover:text-red-700 remove-item" title="Hapus Barang"><i class="fas fa-times-circle text-lg"></i></button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pilih Barang</label>
+                        <select name="items[${itemCount}][item_id]" class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3">${generateItemOptions()}</select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Merk/Tipe</label>
+                        <input type="text" name="items[${itemCount}][merk]" class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3" placeholder="Merk barang">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah</label>
+                        <input type="number" name="items[${itemCount}][qty]" class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3" placeholder="0" min="1">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Perolehan</label>
+                        <input type="number" name="items[${itemCount}][tahun_perolehan]" class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3" placeholder="2025" min="2000" max="2099">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Satuan</label>
+                        <input type="text" name="items[${itemCount}][nilai_satuan]" class="nilai-satuan-input focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3" placeholder="Rp 0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kondisi</label>
+                        <select name="items[${itemCount}][kondisi]" class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md py-2.5 px-3">
+                            <option value="baik">Baik</option>
+                            <option value="rusak_ringan">Rusak Ringan</option>
+                            <option value="rusak_berat">Rusak Berat</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            itemsContainer.appendChild(newItem);
+            itemCount++;
         }
+
+        function formatCurrency(inputElement) {
+            let value = inputElement.value.replace(/[^0-9]/g, '');
+            inputElement.value = value ? new Intl.NumberFormat('id-ID').format(value) : '';
+        }
+
+        // --- EVENT LISTENERS ---
+        addItemBtn.addEventListener('click', addNewItem);
+        itemsContainer.addEventListener('click', function(e) {
+            const removeButton = e.target.closest('.remove-item');
+            if (removeButton) removeButton.closest('.border').remove();
+        });
+        itemsContainer.addEventListener('input', function(e) {
+            if (e.target.classList.contains('nilai-satuan-input')) formatCurrency(e.target);
+        });
+        nilaiKontrakInput.addEventListener('input', () => formatCurrency(nilaiKontrakInput));
+        
+        // ✅ **KODE BARU DITEMPATKAN DI SINI**
+        theForm.addEventListener('submit', function(event) {
+            const itemSelects = document.querySelectorAll('select[name^="items["][name$="][item_id]"]');
+            let allItemsValid = true;
+
+            itemSelects.forEach(selectElement => {
+                if (selectElement.value === "") {
+                    allItemsValid = false;
+                }
+            });
+
+            if (!allItemsValid) {
+                alert('MASIH ADA BARANG YANG BELUM DIPILIH!\n\nHarap periksa kembali dan pastikan semua barang sudah dipilih dari dropdown.');
+                event.preventDefault(); // Mencegah form di-submit
+            }
+        });
+
+        // --- INITIALIZATION ---
+        addNewItem();
     });
 </script>
 @endpush

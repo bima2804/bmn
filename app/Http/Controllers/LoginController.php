@@ -20,7 +20,7 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'nip' => 'required|string',
+            'email' => 'required|string',
             'password' => 'required',
         ]);
 
@@ -34,8 +34,8 @@ class LoginController extends Controller
         }
 
         return back()->withErrors([
-            'nip' => 'NIP atau password salah',
-        ])->onlyInput('nip');
+            'email' => 'email atau password salah',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
@@ -48,6 +48,6 @@ class LoginController extends Controller
 
     public function username()
     {
-        return 'nip';
+        return 'email';
     }
 }

@@ -202,6 +202,43 @@ class BmnController extends Controller
         return Response::stream($callback, 200, $headers);
     }
 
+        /**
+         * Tampilkan form tambah BMN.
+         */
+    public function create()
+    {
+
+        return view('bmn.create', [
+    'jenisList' => Bmn::JENIS,
+    'kondisiList' => Bmn::KONDISI,
+    'statusList' => Bmn::STATUS,
+        ]);
+    }
+
+        /**
+         * Simpan data BMN baru.
+         */
+        public function store(Request $request)
+        {
+            $validated = $request->validate([
+                'kode_barang' => 'required|max:20|unique:bmns,kode_barang',
+                'nama_barang' => 'required|max:100',
+                'jenis_bmn' => 'required|in:TANAH,ALAT,KENDARAAN,BANGUNAN,PERALATAN',
+                'merk' => 'nullable|max:50',
+                'tipe' => 'nullable|max:50',
+                'tahun_perolehan' => 'required|integer|min:1000|max:'.(date('Y')+1),
+                'nilai_perolehan' => 'required|numeric|min:0',
+                'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+                'status_penggunaan' => 'required|in:Digunakan,Tidak Digunakan,Dalam Perbaikan',
+                'lokasi' => 'required|max:100',
+                'penanggung_jawab' => 'nullable|max:100',
+                'keterangan' => 'nullable|max:255',
+            ]);
+
+            Bmn::create($validated);
+
+            return redirect()->route('bmn.index')->with('success', 'Data BMN berhasil ditambahkan.');
+        }
     // Helper methods
     private function getValue($rowData, $keys, $default = null)
     {

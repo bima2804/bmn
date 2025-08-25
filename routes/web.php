@@ -25,9 +25,18 @@ use App\Http\Controllers\RegistrasiController;
 |
 */
 
+require __DIR__.'/auth.php';
+
 // Redirect root based on auth status
 Route::get('/', function () {
     return auth()->check() ? redirect('/dashboard') : redirect('/login');
+});
+
+Route::prefix('profile')->group(function () {
+    Route::get('/', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/password', [ProfileController::class, 'password'])->name('profile.password');
+    Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 // Authentication Routes
@@ -41,8 +50,6 @@ Route::middleware(['auth'])->group(function () {
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     
-    // Dalam grup middleware auth
-    Route::post('bmn/import', [BmnController::class, 'import'])->name('bmn.import');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
